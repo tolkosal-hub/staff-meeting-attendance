@@ -11,12 +11,13 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap');
     body {
       margin: 0; font-family: 'Kantumruy Pro', sans-serif;
       background: linear-gradient(-45deg, #185a9d, #43cea2, #23a6d5, #23d5ab);
       background-size: 400% 400%; animation: gradientBG 15s ease infinite;
       min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
+      box-sizing: border-box;
     }
     @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
     .form-container { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 500px; width: 100%; text-align: center; }
@@ -35,15 +36,122 @@
     .dropdown-item { padding: 10px 12px; cursor: pointer; text-align: left; font-size: 14px; border-bottom: 1px solid #f1f1f1; }
     .dropdown-item:hover { background-color: #e8f4fd; color: #185a9d; font-weight: bold; }
 
-    /* ផ្ទាំង (Tabs) សម្រាប់រើសប្រភេទប្រជុំ */
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-    .tab { flex: 1; padding: 12px; text-align: center; background: #e0e0e0; color: #333; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.3s; border: 2px solid transparent; }
-    .tab.active { background: #185a9d; color: white; border-color: #124175; }
-    .tab:hover:not(.active) { background: #d0d0d0; }
+    /* ផ្ទាំងជ្រើសរើសប្រភេទប្រជុំ (Meeting Selection Panel) */
+    .selection-subtitle {
+      color: #444;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .meeting-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .meeting-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 2px solid #d9e6f2;
+      background: #f8fbff;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Kantumruy Pro', sans-serif;
+      transition: all 0.25s ease;
+      box-sizing: border-box;
+    }
+    .meeting-card:hover {
+      border-color: #185a9d;
+      background: #eaf4ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(24, 90, 157, 0.15);
+    }
+    .meeting-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .meeting-icon {
+      font-size: 30px;
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-general { background: #dbeeff; }
+    .icon-doctor { background: #dff7ef; }
+    .meeting-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #185a9d;
+      margin-bottom: 3px;
+    }
+    .meeting-card-desc {
+      font-size: 13px;
+      color: #666;
+    }
+    .meeting-arrow {
+      font-size: 20px;
+      font-weight: bold;
+      color: #185a9d;
+    }
 
-    button[type="button"] { width: 100%; padding: 14px; background-color: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; font-family: 'Kantumruy Pro', sans-serif; }
-    button:hover { background-color: #218838; }
-    button:disabled { background-color: #999; cursor: not-allowed; }
+    /* របារខាងលើក្នុងទម្រង់ចុះឈ្មោះ (Header Bar with Back Button) */
+    #registration-panel {
+      display: none;
+    }
+    .registration-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e6e6e6;
+    }
+    .back-btn {
+      background: #eef2f6;
+      color: #333;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Kantumruy Pro', sans-serif;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .back-btn:hover {
+      background: #dce4ec;
+    }
+    .meeting-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: #185a9d;
+    }
+    .meeting-badge.doctor {
+      background: #1d8f6e;
+    }
+
+    /* ប៊ូតុងបញ្ជូនទិន្នន័យ */
+    #submitBtn {
+      width: 100%; padding: 14px; background-color: #28a745; color: white; border: none; border-radius: 8px;
+      font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s;
+      font-family: 'Kantumruy Pro', sans-serif;
+    }
+    #submitBtn:hover { background-color: #218838; }
+    #submitBtn:disabled { background-color: #999; cursor: not-allowed; }
     #status { margin-top: 15px; font-weight: bold; font-size: 15px; }
     
     .camera-preview-container { display: none; margin-bottom: 15px; text-align: center; background: #fff3cd; padding: 12px; border-radius: 8px; border: 2px dashed #ffc107; }
@@ -63,60 +171,76 @@
     <!-- ប្រអប់នេះនឹងត្រូវលាក់ ពេល Admin បិទការចុះឈ្មោះ -->
     <div id="main-form-content">
       
-      <!-- ជម្រើសប្រភេទប្រជុំ (Meeting Type Tabs) -->
-      <div class="tabs">
-        <div class="tab active" id="tab-general" onclick="switchTab('general')">👥 ប្រជុំរួម (All Staffs)</div>
-        <div class="tab" id="tab-doctor" onclick="switchTab('doctor')">🩺 ប្រជុំគ្រូពេទ្យ (Doctors)</div>
+      <!-- ជំហានទី ១៖ ផ្ទាំងជ្រើសរើសប្រភេទប្រជុំ -->
+      <div id="selection-panel">
+        <div class="selection-subtitle">សូមជ្រើសរើសប្រភេទប្រជុំដើម្បីចុះឈ្មោះវត្តមាន</div>
+        <div class="meeting-panel">
+          <button type="button" class="meeting-card" onclick="selectMeeting('general')">
+            <div class="meeting-card-left">
+              <div class="meeting-icon icon-general">👥</div>
+              <div>
+                <div class="meeting-card-title">ប្រជុំរួម</div>
+                <div class="meeting-card-desc">សម្រាប់បុគ្គលិកទាំងអស់ (All Staffs)</div>
+              </div>
+            </div>
+            <div class="meeting-arrow">➜</div>
+          </button>
+
+          <button type="button" class="meeting-card" onclick="selectMeeting('doctor')">
+            <div class="meeting-card-left">
+              <div class="meeting-icon icon-doctor">🩺</div>
+              <div>
+                <div class="meeting-card-title">ប្រជុំគ្រូពេទ្យ</div>
+                <div class="meeting-card-desc">សម្រាប់គ្រូពេទ្យព្យាបាល (Doctors)</div>
+              </div>
+            </div>
+            <div class="meeting-arrow">➜</div>
+          </button>
+        </div>
       </div>
 
-      <form id="attendanceForm">
-        <!-- ទុកកំណត់ឈ្មោះ Tab ក្នុង Google Sheets ពេលផ្ញើ -->
-        <input type="hidden" id="meetingType" value="វត្តមានប្រជុំរួម">
-
-        <div class="form-group">
-          <label>ឈ្មោះជាភាសាខ្មែរ (Name):</label>
-          <input type="text" id="staffNameInput" placeholder="🔍 វាយបញ្ចូល ឬស្វែងរកឈ្មោះរបស់អ្នក..." autocomplete="off" oninput="filterNames()" onclick="showDropdown()" required>
-          <div id="dropdownList" class="dropdown-list"></div>
+      <!-- ជំហានទី ២៖ ទម្រង់ចុះឈ្មោះវត្តមានតាមប្រភេទប្រជុំដែលបានជ្រើសរើស -->
+      <div id="registration-panel">
+        <div class="registration-header">
+          <button type="button" class="back-btn" onclick="goBackToSelection()">← ត្រឡប់ក្រោយ</button>
+          <span id="selected-meeting-badge" class="meeting-badge">👥 ប្រជុំរួម</span>
         </div>
 
-        <div class="form-group">
-          <label>តួនាទី (Role):</label>
-          <select name="role" required id="roleInput">
-            <option value="" disabled selected>ជ្រើសរើសតួនាទី...</option>
-            <option value="ប្រធានផ្នែក">ប្រធានផ្នែក</option>
-            <option value="អនុប្រធានផ្នែក">អនុប្រធានផ្នែក</option>
-            <option value="គ្រូពេទ្យព្យាបាល">គ្រូពេទ្យព្យាបាល</option>
-            <option value="នាយអគារ">នាយអគារ</option>
-            <option value="នាយរងអគារ">នាយរងអគារ</option>
-            <option value="ប្រធានក្រុមដាក់ថ្នាំសណ្ដំ">ប្រធានក្រុមដាក់ថ្នាំសណ្ដំ</option>
-            <option value="ប្រធានក្រុមវះកាត់តូច">ប្រធានក្រុមវះកាត់តូច</option>
-            <option value="មន្ត្រី">មន្ត្រី</option>
-            <option value="មន្ត្រីកិច្ចសន្យា">មន្ត្រីកិច្ចសន្យា</option>
-            <option value="បុគ្គលិកជំនួយការ">បុគ្គលិកជំនួយការ</option>
-          </select>
-        </div>
+        <form id="attendanceForm">
+          <!-- ទុកកំណត់ឈ្មោះ Tab ក្នុង Google Sheets ពេលផ្ញើ -->
+          <input type="hidden" id="meetingType" value="វត្តមានប្រជុំរួម">
 
-        <div class="form-group">
-          <label>អគារ (Building):</label>
-          <select name="building" required id="buildingInput">
-            <option value="" disabled selected>ជ្រើសរើសអគារ...</option>
-            <option value="សល្យសាស្ត្រ">សល្យសាស្ត្រ</option>
-            <option value="សល្យាគារ">សល្យាគារ</option>
-            <option value="ប្រពោធនកម្មនិងសណ្ដំ">ប្រពោធនកម្មនិងសណ្ដំ</option>
-            <option value="វះកាត់តូច">វះកាត់តូច</option>
-          </select>
-        </div>
+          <div class="form-group">
+            <label>ឈ្មោះជាភាសាខ្មែរ (Name):</label>
+            <input type="text" id="staffNameInput" placeholder="🔍 វាយបញ្ចូល ឬស្វែងរកឈ្មោះរបស់អ្នក..." autocomplete="off" oninput="filterNames()" onclick="showDropdown()" required>
+            <div id="dropdownList" class="dropdown-list"></div>
+          </div>
 
-        <!-- Camera Preview Box -->
-        <div class="camera-preview-container" id="camera-preview-section">
-          <label id="blink-instruction">📸 សូមធ្មេចភ្នែក រួចបើកវិញធម្មតា...</label>
-          <video id="cameraFeed" playsinline autoplay muted></video>
-          <canvas id="photoCanvas"></canvas>
-        </div>
+          <div class="form-group">
+            <label>តួនាទី (Role):</label>
+            <select name="role" required id="roleInput">
+              <option value="" disabled selected>ជ្រើសរើសតួនាទី...</option>
+            </select>
+          </div>
 
-        <button type="button" id="submitBtn" onclick="processAttendance()">បញ្ជូនទិន្នន័យវត្តមាន (Selfie)</button>
-        <div id="status"></div>
-      </form>
+          <div class="form-group">
+            <label>អគារ (Building):</label>
+            <select name="building" required id="buildingInput">
+              <option value="" disabled selected>ជ្រើសរើសអគារ...</option>
+            </select>
+          </div>
+
+          <!-- Camera Preview Box -->
+          <div class="camera-preview-container" id="camera-preview-section">
+            <label id="blink-instruction">📸 សូមធ្មេចភ្នែក រួចបើកវិញធម្មតា...</label>
+            <video id="cameraFeed" playsinline autoplay muted></video>
+            <canvas id="photoCanvas"></canvas>
+          </div>
+
+          <button type="button" id="submitBtn" onclick="processAttendance()">បញ្ជូនទិន្នន័យវត្តមាន (Selfie)</button>
+          <div id="status"></div>
+        </form>
+      </div>
     </div>
     
     <div style="margin-top: 20px;">
@@ -134,24 +258,6 @@
       "លីម សារ៉ាន់ឌី",
       "តុល កុសល"
     ];
-
-    // --- ឆែកស្ថានភាព បើក/បិទ ---
-    window.onload = function() {
-      fetch(APPS_SCRIPT_URL + "?action=getStatus")
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === "CLOSED") {
-            document.getElementById("main-form-content").innerHTML = `
-              <div style="padding: 40px 20px; text-align: center;">
-                <h1 style="font-size: 50px; margin: 0;">🔒</h1>
-                <h3 style="color: #dc3545; font-size: 22px; margin-top: 15px;">ការចុះឈ្មោះវត្តមានត្រូវបានបិទ!</h3>
-                <p style="color: #555; font-size: 15px;">ម៉ោងសម្រាប់ស្កេនវត្តមានប្រជុំត្រូវបានបិទដោយអ្នកគ្រប់គ្រងប្រព័ន្ធ។</p>
-              </div>
-            `;
-          }
-        })
-        .catch(err => console.error("Error checking status:", err));
-    };
 
     // 1. Staff Name Lists
     const allStaffList = [
@@ -184,7 +290,7 @@
     const allBuildings = ["សល្យសាស្ត្រ", "សល្យាគារ", "ប្រពោធនកម្មនិងសណ្ដំ", "វះកាត់តូច"];
     const doctorBuildings = ["សល្យសាស្ត្រ"];
 
-    // Track which list is currently active (defaults to all staff)
+    // Track which list is currently active
     let currentStaffList = allStaffList;
 
     const khmerMonths = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
@@ -194,6 +300,104 @@
 
     const khmerDigits = {'0':'០','1':'១','2':'២','3':'៣','4':'៤','5':'៥','6':'៦','7':'៧','8':'៨','9':'៩'};
     document.getElementById("current-month-year").innerText = `${currentMonth} ឆ្នាំ ${currentYear.toString().split('').map(d => khmerDigits[d] || d).join('')}`;
+
+    // --- ឆែកស្ថានភាព បើក/បិទ និង URL Parameter ---
+    window.onload = function() {
+      const params = new URLSearchParams(window.location.search);
+      const meetingParam = params.get("meeting");
+      if (meetingParam === "general" || meetingParam === "doctor") {
+        selectMeeting(meetingParam, false);
+      }
+
+      fetch(APPS_SCRIPT_URL + "?action=getStatus")
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "CLOSED") {
+            stopCameraStream();
+            document.getElementById("main-form-content").innerHTML = `
+              <div style="padding: 40px 20px; text-align: center;">
+                <h1 style="font-size: 50px; margin: 0;">🔒</h1>
+                <h3 style="color: #dc3545; font-size: 22px; margin-top: 15px;">ការចុះឈ្មោះវត្តមានត្រូវបានបិទ!</h3>
+                <p style="color: #555; font-size: 15px;">ម៉ោងសម្រាប់ស្កេនវត្តមានប្រជុំត្រូវបានបិទដោយអ្នកគ្រប់គ្រងប្រព័ន្ធ។</p>
+              </div>
+            `;
+          }
+        })
+        .catch(err => console.error("Error checking status:", err));
+    };
+
+    // គាំទ្រប៊ូតុង Back របស់ Browser / ទូរស័ព្ទ
+    window.onpopstate = function() {
+      const params = new URLSearchParams(window.location.search);
+      const meetingParam = params.get("meeting");
+      if (meetingParam === "general" || meetingParam === "doctor") {
+        selectMeeting(meetingParam, false);
+      } else {
+        goBackToSelection(false);
+      }
+    };
+
+    // ប្តូរទៅទម្រង់ចុះឈ្មោះតាមប្រភេទប្រជុំដែលបានជ្រើសរើស
+    function selectMeeting(meetingKey, pushHistory = true) {
+      stopCameraStream();
+      document.getElementById('camera-preview-section').style.display = 'none';
+      document.getElementById('status').innerText = "";
+      document.getElementById('attendanceForm').reset();
+      document.getElementById('staffNameInput').value = "";
+      document.getElementById('submitBtn').disabled = false;
+
+      const badge = document.getElementById('selected-meeting-badge');
+
+      if (meetingKey === 'general') {
+        document.getElementById('meetingType').value = "វត្តមានប្រជុំរួម";
+        badge.innerText = "👥 ប្រជុំរួម (All Staffs)";
+        badge.classList.remove('doctor');
+
+        currentStaffList = allStaffList;
+        updateDropdownOptions('roleInput', allRoles, 'ជ្រើសរើសតួនាទី...');
+        updateDropdownOptions('buildingInput', allBuildings, 'ជ្រើសរើសអគារ...');
+      } else {
+        document.getElementById('meetingType').value = "វត្តមានប្រជុំគ្រូពេទ្យ";
+        badge.innerText = "🩺 ប្រជុំគ្រូពេទ្យ (Doctors)";
+        badge.classList.add('doctor');
+
+        currentStaffList = doctorList;
+        updateDropdownOptions('roleInput', doctorRoles, 'ជ្រើសរើសតួនាទី...');
+        updateDropdownOptions('buildingInput', doctorBuildings, 'ជ្រើសរើសអគារ...');
+      }
+
+      updateSubmitButtonText();
+
+      document.getElementById('selection-panel').style.display = 'none';
+      document.getElementById('registration-panel').style.display = 'block';
+
+      if (pushHistory) {
+        try {
+          history.pushState({ meeting: meetingKey }, "", `?meeting=${meetingKey}`);
+        } catch (e) {}
+      }
+    }
+
+    // ត្រឡប់ទៅផ្ទាំងជ្រើសរើសប្រភេទប្រជុំវិញ
+    function goBackToSelection(pushHistory = true) {
+      stopCameraStream();
+      document.getElementById('camera-preview-section').style.display = 'none';
+      document.getElementById('status').innerText = "";
+      document.getElementById('attendanceForm').reset();
+      document.getElementById('staffNameInput').value = "";
+      document.getElementById('dropdownList').style.display = 'none';
+      document.getElementById('submitBtn').disabled = false;
+      updateSubmitButtonText();
+
+      document.getElementById('registration-panel').style.display = 'none';
+      document.getElementById('selection-panel').style.display = 'block';
+
+      if (pushHistory) {
+        try {
+          history.pushState({}, "", window.location.pathname);
+        } catch (e) {}
+      }
+    }
 
     // ប្តូរអក្សរលើប៊ូតុងតាមឈ្មោះដែលបានជ្រើសរើស
     function updateSubmitButtonText() {
@@ -255,36 +459,6 @@
         optionNode.innerText = opt;
         selectElement.appendChild(optionNode);
       });
-    }
-
-    function switchTab(tabType) {
-      document.getElementById('tab-general').classList.remove('active');
-      document.getElementById('tab-doctor').classList.remove('active');
-      
-      // Clear the current inputs when switching tabs
-      document.getElementById('staffNameInput').value = "";
-      updateSubmitButtonText();
-      
-      if (tabType === 'general') {
-        document.getElementById('tab-general').classList.add('active');
-        document.getElementById('meetingType').value = "វត្តមានប្រជុំរួម";
-        
-        currentStaffList = allStaffList; 
-        updateDropdownOptions('roleInput', allRoles, 'ជ្រើសរើសតួនាទី...');
-        updateDropdownOptions('buildingInput', allBuildings, 'ជ្រើសរើសអគារ...');
-
-      } else {
-        document.getElementById('tab-doctor').classList.add('active');
-        document.getElementById('meetingType').value = "វត្តមានប្រជុំគ្រូពេទ្យ";
-        
-        currentStaffList = doctorList;
-        updateDropdownOptions('roleInput', doctorRoles, 'ជ្រើសរើសតួនាទី...');
-        updateDropdownOptions('buildingInput', doctorBuildings, 'ជ្រើសរើសអគារ...');
-      }
-      
-      stopCameraStream();
-      document.getElementById('camera-preview-section').style.display = 'none';
-      document.getElementById('status').innerText = "";
     }
 
     function calculateEAR(eye) {
